@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Input Nomor - Red Theme</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#030303;
+  --red-1:#ff4b4b;
+  --red-2:#ff6b6b;
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{height:100%;background:#000;font-family:"Orbitron",sans-serif;color:#fff;overflow-x:hidden;}
+.container{width:360px;max-width:calc(100% - 36px);margin:auto;display:flex;flex-direction:column;align-items:center;padding:30px 10px;}
+.topbar{width:100%;display:flex;align-items:center;gap:8px;margin-bottom:30px;}
+.back-btn{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,60,60,0.3);display:flex;align-items:center;justify-content:center;color:var(--red-2);cursor:pointer;transition:transform .15s ease,background .25s ease;}
+.back-btn:active{transform:scale(0.95);background:rgba(255,60,60,0.15);}
+.title{flex:1;text-align:center;font-size:20px;letter-spacing:1px;color:var(--red-2);}
+
+.input-group{width:100%;background:rgba(255,70,70,0.08);border:1px solid rgba(255,60,60,0.25);border-radius:var(--radius);margin-bottom:20px;position:relative;z-index:2;}
+.input-box{position:relative;z-index:3;}
+.input-box label{position:absolute;top:-7px;left:14px;background:#000;padding:0 4px;font-size:10px;color:rgba(255,100,100,0.8);z-index:5;}
+.input-box input{width:100%;padding:14px;background:transparent;border:none;color:#fff;font-family:"Orbitron",sans-serif;letter-spacing:1px;font-size:13px;caret-color:var(--red-2);}
+.input-box input:focus{outline:none;border:none;}
+.input-divider{height:1px;background:rgba(255,60,60,0.25);width:calc(100% - 28px);margin:auto;}
+
+.spinner{width:100%;position:relative;z-index:4;}
+.spinner-display{width:100%;padding:12px 14px;color:#fff;font-family:"Orbitron",sans-serif;letter-spacing:0.6px;font-size:13px;cursor:pointer;position:relative;}
+.spinner-display::after{content:"▼";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--red-2);font-size:10px;pointer-events:none;}
+
+.options{
+  position:absolute;top:calc(100% + 6px);left:0;width:100%;
+  background:rgba(20,20,20,0.95);border:1px solid rgba(255,60,60,0.25);
+  border-radius:var(--radius);overflow:hidden;
+  display:none;z-index:10;
+  opacity:0;transform:translateY(-10px);
+  transition:opacity .25s ease, transform .25s ease;
+}
+.options.show{display:block;opacity:1;transform:translateY(0);}
+.options div{padding:10px 14px;font-size:12px;color:#fff;cursor:pointer;transition:background .15s ease;}
+.options div:hover{background:rgba(255,60,60,0.15);}
+
+.run-btn,.custom-btn{
+  width:100%;padding:12px;border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(255,75,75,0.15),rgba(255,60,60,0.06));
+  border:1px solid rgba(255,60,60,0.3);color:var(--red-2);
+  font-family:"Orbitron",sans-serif;font-size:14px;cursor:pointer;
+  transition:transform .15s ease,background .2s ease;margin-top:10px;
+}
+.run-btn:active,.custom-btn:active{transform:scale(0.95);background:rgba(255,60,60,0.25);}
+.run-btn:disabled{opacity:0.5;cursor:not-allowed;background:rgba(255,60,60,0.1);}
+
+.card-log{width:100%;margin-top:26px;background:linear-gradient(180deg,rgba(255,75,75,0.08),rgba(255,75,75,0.02));
+border:1px solid rgba(255,60,60,0.2);border-radius:var(--radius);padding:0;box-shadow:0 6px 20px rgba(255,60,60,0.06);
+display:flex;flex-direction:column;height:180px;overflow:hidden;z-index:1;}
+.card-log h3{text-align:center;color:var(--red-2);font-size:16px;padding:10px;border-bottom:1px solid rgba(255,60,60,0.2);background:rgba(0,0,0,0.5);position:sticky;top:0;z-index:2;}
+#logList{flex:1;overflow-y:auto;padding:10px 14px;}
+#logList p{font-size:11px;color:rgba(255,100,100,0.8);line-height:1.6;margin-bottom:4px;}
+
+.footer{width:100%;margin-top:26px;text-align:center;}
+.footer h4{font-size:16px;color:var(--red-2);margin-bottom:6px;}
+.footer p{font-size:11px;color:rgba(255,100,100,0.8);line-height:1.5;text-align:center;}
+
+.dialog-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:100;}
+.dialog{width:90%;max-width:340px;background:#111;border:1px solid rgba(255,60,60,0.3);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;}
+.dialog h3{color:var(--red-2);text-align:center;margin-bottom:6px;}
+.dialog textarea{width:100%;height:100px;resize:none;background:#000;border:1px solid rgba(255,60,60,0.3);border-radius:10px;color:#fff;padding:10px;font-family:"Orbitron",sans-serif;font-size:12px;overflow:auto;}
+.dialog p{font-size:10px;color:rgba(255,100,100,0.8);text-align:center;line-height:1.4;}
+.dialog-buttons{display:flex;justify-content:space-between;gap:10px;margin-top:6px;}
+.dialog-buttons button{flex:1;padding:8px;border-radius:10px;border:1px solid rgba(255,60,60,0.3);background:rgba(255,75,75,0.1);color:var(--red-2);font-family:"Orbitron",sans-serif;font-size:12px;cursor:pointer;}
+.dialog-buttons button:active{transform:scale(0.95);background:rgba(255,60,60,0.2);}
+
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:rgba(20,20,20,0.9);border:1px solid rgba(255,60,60,0.3);padding:10px 18px;border-radius:var(--radius);color:var(--red-2);font-family:"Orbitron",sans-serif;font-size:12px;opacity:0;transition:opacity .3s ease;z-index:200;}
+.toast.show{opacity:1;}
+
+#premiumDialog input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,60,60,0.3);
+background:#000;color:#fff;font-family:"Orbitron",sans-serif;font-size:12px;margin-bottom:6px;}
+#premiumDialog small{font-size:10px;color:rgba(255,100,100,0.8);text-align:center;display:block;line-height:1.4;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="back-btn" onclick="window.location.href='file:///android_asset/00934.dat'">⟨</div>
+    <div class="title">Banned Method</div>
+  </div>
+
+  <div class="input-group">
+    <div class="input-box">
+      <label for="nomorInput">Target Number</label>
+      <input type="text" maxlength="17" placeholder="ex 62xxxxxxx" id="nomorInput" />
+    </div>
+    <div class="input-divider"></div>
+    <div class="spinner">
+      <div class="spinner-display" id="spinnerDisplay">Unbaned Method (Gmail Method)</div>
+      <div class="options" id="spinnerOptions">
+        <div>Unbaned Method (Gmail Method)</div>
+        <div>Banned Method (Gmail Method)</div>
+        <div>Banned Method (FC Method VIP)</div>
+        <div>Banned Method (Auto Mail Mass)</div>
+        <div>Unbaned Method (Auto Mail Mass)</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="run-btn" id="runBtn">Run Method</button>
+  <button class="custom-btn" id="customBtn">Custom Text</button>
+
+  <div class="card-log">
+    <h3>Log History</h3>
+    <div id="logList"><p>Log belum ada.</p></div>
+  </div>
+
+  <div class="footer">
+    <h4>Cara menggunakan</h4>
+    <p>Isi input nomor dengan nomor yang valid contoh +62123456789 jika sudah benar pilih metode yang ingin digunakan lalu klik tombol start. Siapapun puede usar todas las funciones.</p>
+  </div>
+</div>
+
+<div class="dialog-overlay" id="dialogOverlay">
+  <div class="dialog">
+    <h3>Custom Text</h3>
+    <textarea id="customTextInput" placeholder="Masukkan custom text di sini..."></textarea>
+    <p>Custom text berfungsi sebagai pesan yang akan dikirim ke support whatsapp.</p>
+    <div class="dialog-buttons">
+      <button id="cancelBtn">Cancel</button>
+      <button id="resetBtn">Reset</button>
+      <button id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="dialog-overlay" id="premiumOverlay" style="display: none;">
+  <div class="dialog" id="premiumDialog">
+    <h3>ANDA NO NECESITAS UNA KEY</h3>
+    <input type="text" id="premiumKey" placeholder="Esta función está desbloqueada" disabled />
+    <small>Todas las funciones han sido desbloqueadas en este código.</small>
+    <div class="dialog-buttons">
+      <button onclick="document.getElementById('premiumOverlay').style.display='none'">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const spinnerDisplay=document.getElementById('spinnerDisplay');
+const spinnerOptions=document.getElementById('spinnerOptions');
+const premiumOverlay=document.getElementById('premiumOverlay');
+// === MODIFICACIÓN CLAVE: Se establece a true para desbloquear todas las funciones
+let premiumUnlocked=true; 
+let lastValidMethod="Unbaned Method (Gmail Method)";
+
+// === Spinner ===
+spinnerDisplay.addEventListener('click',()=>{
+  spinnerOptions.style.display='block';
+  setTimeout(()=>spinnerOptions.classList.add('show'),10);
+});
+spinnerOptions.querySelectorAll('div').forEach(opt=>{
+  opt.addEventListener('click',()=>{
+    const chosen=opt.textContent.trim();
+    spinnerDisplay.textContent=chosen;
+    spinnerOptions.classList.remove('show');
+    setTimeout(()=>spinnerOptions.style.display='none',200);
+
+    // Se elimina la lógica que verifica si la función es premium
+    lastValidMethod=chosen;
+  });
+});
+document.addEventListener('click',e=>{
+  if(!spinnerDisplay.contains(e.target)&&!spinnerOptions.contains(e.target)){
+    spinnerOptions.classList.remove('show');
+    setTimeout(()=>spinnerOptions.style.display='none',200);
+  }
+});
+
+// === Toast ===
+const toast=document.getElementById("toast");
+function showToast(msg){
+  toast.textContent=msg;
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),2000);
+}
+
+// === Eliminación de la lógica del Dialog Premium ===
+// Las funciones document.getElementById("cancelPremium").onclick y document.getElementById("okPremium").onclick
+// se han eliminado ya que premiumUnlocked es true.
+
+// === Dialog Custom Text ===
+const dialog=document.getElementById("dialogOverlay");
+const customBtn=document.getElementById("customBtn");
+const cancelBtn=document.getElementById("cancelBtn");
+const resetBtn=document.getElementById("resetBtn");
+const saveBtn=document.getElementById("saveBtn");
+const customInput=document.getElementById("customTextInput");
+
+customBtn.onclick=()=>{
+  dialog.style.display="flex";
+  customInput.value=localStorage.getItem("customText")||"";
+};
+cancelBtn.onclick=()=>dialog.style.display="none";
+resetBtn.onclick=()=>{
+  localStorage.removeItem("customText");
+  customInput.value="";
+  showToast("Custom text dihapus");
+};
+saveBtn.onclick=()=>{
+  localStorage.setItem("customText",customInput.value.trim());
+  dialog.style.display="none";
+  showToast("Custom text disimpan");
+};
+
+// === Cooldown ===
+const runBtn=document.getElementById("runBtn");
+const logList=document.getElementById("logList");
+
+function addLog(msg){
+  const p=document.createElement("p");
+  p.textContent=msg;
+  logList.appendChild(p);
+  logList.scrollTop=logList.scrollHeight;
+}
+
+function startCooldown(seconds){
+  runBtn.disabled=true;
+  let countdown=seconds;
+  const originalText="Run Method";
+  const endTime=Date.now()+seconds*1000;
+  localStorage.setItem("cooldownEnd",endTime);
+  const interval=setInterval(()=>{
+    countdown=Math.max(0,Math.ceil((endTime-Date.now())/1000));
+    runBtn.textContent=`Cooldown (${countdown}s)`;
+    if(countdown<=0){
+      clearInterval(interval);
+      runBtn.disabled=false;
+      runBtn.textContent=originalText;
+      localStorage.removeItem("cooldownEnd");
+    }
+  },1000);
+}
+
+const savedCooldown=localStorage.getItem("cooldownEnd");
+if(savedCooldown && Date.now()<savedCooldown){
+  const remain=Math.ceil((savedCooldown-Date.now())/1000);
+  startCooldown(remain);
+}
+
+// === Run Button ===
+runBtn.addEventListener("click",async()=>{
+  const nomor=document.getElementById("nomorInput").value.trim();
+  const metode=spinnerDisplay.textContent.trim();
+  const pesan=localStorage.getItem("customText")||"";
+  if(!nomor){addLog("Masukkan nomor terlebih dahulu!");return;}
+  
+  // Se elimina la verificación premium ya que premiumUnlocked es siempre true.
+  
+  addLog("Mengirim permintaan ke server...");
+  runBtn.disabled=true;
+
+  try{
+    const res=await fetch("https://script.google.com/macros/s/AKfycbzEFXEUW7D7ZmU3YjzamrqGa4wuLsUfVW5SNGq6tcVPZD_uoY0BCDLSudRrM0nwnKyCHw/exec",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({nomor,metode,pesan})
+    });
+    const result=await res.json();
+    if(result.success){
+      for(let i=1;i<=3;i++){
+        addLog(`Success send mail ${nomor} to WhatsApp support (${i})`);
+        await new Promise(r=>setTimeout(r,400));
+      }
+      addLog("Cooldown 20 detik...");
+      startCooldown(20);
+    }else{
+      addLog(result.error);
+      runBtn.disabled=false;
+    }
+  }catch(err){
+    addLog("Koneksi gagal: "+err.message);
+    runBtn.disabled=false;
+  }
+});
+</script>
+</body>
+  </html>
+  
